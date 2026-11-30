@@ -68,6 +68,20 @@ def ask(question, k=5):
     ans = resp.choices[0].message.content
     return assemble_citations(ans, hits), hits, route
 
+def norm(s):
+    return re.sub(r"\s+", "", s)
+
+def find_source(quote, hits):
+    """摘录反查：去空白后到当次命中块里找内容出处，
+    命中返回那块；一块都不中返回 None"""
+    q = norm(quote)
+    if not q:
+        return None
+    for _, c in hits:
+        if q in norm(c["text"]):
+            return c
+    return None
+
 def assemble_citations(ans, hits):
     out, in_cite = [], False
     for line in ans.splitlines():
@@ -80,9 +94,10 @@ def assemble_citations(ans, hits):
             if m:
                 n = int(m.group(1))
                 quote = re.sub(r"[；。，、！？!?.,“”\"' ]+$", "", m.group(2).strip())
-                if 1 <= n <= len(hits):
-                    _, c = hits[n - 1]
+                c = find_source(quote, hits)  # 信内容不信行号
+                if c is not None:
                     out.append(f"[{n}] {c['doc_no']} {c['date']} | {c['clause'] or '前言'} | “{quote}”")
+                # 反查不中=模型改写/幻觉摘录 → 整条丢弃（消毒）
             # 不匹配的行直接丢弃
         else:
             out.append(line)
