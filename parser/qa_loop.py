@@ -50,9 +50,13 @@ def ask(question, k=5):
         hits = [(1.0, c) for c in exact_hits]
         route = f"精确({len(exact_hits)}块)"
     else:
-        vec_hits = retrieve(question, 10)
-        bm_raw = bm25_search(question, chunks, bm25, topk=10)
+        vec_hits = retrieve(question, 15)
+        bm_raw = bm25_search(question, chunks, bm25, topk=15)
         bm_hits = [(s, c) for c, s in bm_raw]
+        # 前言块出池：融合前统一滤掉，两路都管
+        vec_hits = [h for h in vec_hits if h[1].get("type") != "preamble"]
+        bm_hits = [h for h in bm_hits if h[1].get("type") != "preamble"]
+
         fused10 = rrf_fuse(vec_hits, bm_hits, topk=10)      # 候选池扩到10
         route = f"RRF(向{len(vec_hits)}+BM{len(bm_hits)})|排:{RERANK}"
         if RERANK == "bge":
@@ -96,7 +100,8 @@ def assemble_citations(ans, hits):
                 quote = re.sub(r"[；。，、！？!?.,“”\"' ]+$", "", m.group(2).strip())
                 c = find_source(quote, hits)  # 信内容不信行号
                 if c is not None:
-                    out.append(f"[{n}] {c['doc_no']} {c['date']} | {c['clause'] or '前言'} | “{quote}”")
+                    shown = quote if len(quote) <= 60 else quote[:60] + "…"
+                    out.append(f"[{n}] {c['doc_no']} {c['date']} | {c['clause'] or '前言'} | “{shown}”")
                 # 反查不中=模型改写/幻觉摘录 → 整条丢弃（消毒）
             # 不匹配的行直接丢弃
         else:
