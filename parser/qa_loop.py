@@ -6,7 +6,7 @@ from exact import exact_search
 from bm25 import build_index, search as bm25_search
 from rrf import rrf_fuse
 import os
-RERANK = os.environ.get("RERANK", "off")   # off / api / bge
+RERANK = os.environ.get("RERANK", "bge")   # off / api / bge
 
 client = OpenAI(api_key=os.environ["ZHIPUAI_API_KEY"],
                 base_url="https://open.bigmodel.cn/api/paas/v4/")
