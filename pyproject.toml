@@ -3,5 +3,12 @@ name = "zhengce-rag"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.165.2",
     "pymupdf>=2.1",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.56.0",
 ]
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
