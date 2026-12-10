@@ -12,6 +12,7 @@ chunks = json.load(open(ROOT / "data" / "chunks_v0.json", encoding="utf-8"))
 store = np.load(ROOT / "data" / "vec_store_v0.npz")["vectors"]
 
 from fastapi import FastAPI
+from openai import APIError
 
 APP_VERSION = "0.1.0"
 app = FastAPI(title="zhengce-rag", version=APP_VERSION)
@@ -40,7 +41,16 @@ from fastapi.responses import JSONResponse
 @app.post("/ask")
 def ask_endpoint(req: AskRequest):
     from qa_loop import ask
-    ans, hits, route = ask(req.query)
+    try:
+        ans, hits, route = ask(req.query)
+    except APIError:
+        return JSONResponse(
+            status_code=502,
+            media_type="application/json; charset=utf-8",
+            content={"query": req.query,
+                     "answer": "上游模型暂时不可用（超时或连接失败），请稍后重试",
+                     "citations": []},
+        )
     return JSONResponse(
         media_type="application/json; charset=utf-8",
         content={

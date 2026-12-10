@@ -9,7 +9,8 @@ import os
 RERANK = os.environ.get("RERANK", "bge")   # off / api / bge
 
 client = OpenAI(api_key=os.environ["ZHIPUAI_API_KEY"],
-                base_url="https://open.bigmodel.cn/api/paas/v4/")
+                base_url="https://open.bigmodel.cn/api/paas/v4/",
+                timeout=30, max_retries=1)
 
 chunks = json.load(open("data/chunks_v0.json", encoding="utf-8"))
 store = np.load("data/vec_store_v0.npz")["vectors"]
