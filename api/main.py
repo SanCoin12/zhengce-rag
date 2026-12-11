@@ -1,9 +1,7 @@
-import sys, json
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]   # 定位仓库根目录
-for p in [ROOT, ROOT / "parser", ROOT / "search"]:
-    sys.path.insert(0, str(p))               # 让 parser/、search/ 的模块能被 import
 
 import numpy as np
 
@@ -40,7 +38,7 @@ from fastapi.responses import JSONResponse
 
 @app.post("/ask")
 def ask_endpoint(req: AskRequest):
-    from qa_loop import ask
+    from parser.qa_loop import ask
     try:
         ans, hits, route = ask(req.query)
     except APIError:

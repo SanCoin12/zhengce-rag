@@ -1,8 +1,8 @@
 from pathlib import Path
 import json
-from parse_pdf import parse_pdf
-from clean import clean_text
-from parse_docx import parse_docx, denoise_docx
+from parser.parse_pdf import parse_pdf
+from parser.clean import clean_text
+from parser.parse_docx import parse_docx, denoise_docx
 import re
 DOCS = re.compile(r"[A-Z]{2,6}[A-Z0-9]*-\d{4}-\d{3,}|[\u4e00-\u9fa5]{1,12}〔\d{4}〕\s*\d+\s*号")
 

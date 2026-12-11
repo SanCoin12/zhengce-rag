@@ -1,5 +1,5 @@
 import json
-from quote_locate import locate
+from parser.quote_locate import locate
 
 chunks = json.load(open("data/chunks_v0.json", encoding="utf-8"))
 print("总块数:", len(chunks))

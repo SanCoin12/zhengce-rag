@@ -1,5 +1,5 @@
 import re
-from qa_loop import ask
+from parser.qa_loop import ask
 
 norm = lambda s: re.sub(r"\s+", "", s)
 

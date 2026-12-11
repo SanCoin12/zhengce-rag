@@ -1,7 +1,6 @@
 import sys, os
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from qa_loop import ask
-from eval_set import EVAL_SET
+from parser.qa_loop import ask
+from parser.eval_set import EVAL_SET
 
 def norm(s):
     # 去空格归一化（PDF 提取带“90 学时”这类空格，两头都去）

@@ -26,9 +26,8 @@ def rerank(query, candidates, top_n=5):
 if __name__ == "__main__":
     # 验收实验：Q1/Q2 两问，RRF top10 → rerank top5，前后对比
     import sys
-    sys.path.insert(0, "parser")
-    from rrf import rrf_fuse
-    from qa_loop import retrieve, bm25, bm25_search, chunks
+    from search.rrf import rrf_fuse
+    from parser.qa_loop import retrieve, bm25, bm25_search, chunks
 
     key = lambda c: c["doc_no"] + " " + (c["clause"] or "前言")
     for q in ["学时要求是多少", "专家库入库条件"]:

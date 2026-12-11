@@ -1,11 +1,9 @@
 import json, os, sys, re
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "search"))
 import numpy as np
 from openai import OpenAI
-from exact import exact_search
-from bm25 import build_index, search as bm25_search
-from rrf import rrf_fuse
-import os
+from search.exact import exact_search
+from search.bm25 import build_index, search as bm25_search
+from search.rrf import rrf_fuse
 RERANK = os.environ.get("RERANK", "bge")   # off / api / bge
 
 client = OpenAI(api_key=os.environ["ZHIPUAI_API_KEY"],
@@ -61,10 +59,10 @@ def ask(question, k=5):
         fused10 = rrf_fuse(vec_hits, bm_hits, topk=10)      # 候选池扩到10
         route = f"RRF(向{len(vec_hits)}+BM{len(bm_hits)})|排:{RERANK}"
         if RERANK == "bge":
-            from rerank_bge import rerank as do_rerank      # 懒加载：进分支才import
+            from search.rerank_bge import rerank as do_rerank      # 懒加载：进分支才import
             hits = do_rerank(question, fused10)[:5]
         elif RERANK == "api":
-            from rerank import rerank as do_rerank
+            from search.rerank import rerank as do_rerank
             hits = do_rerank(question, fused10)[:5]
         else:
             hits = fused10[:5]
