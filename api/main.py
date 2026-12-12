@@ -66,3 +66,7 @@ def ask_endpoint(req: AskRequest):
             ],
         },
     )
+
+from fastapi.staticfiles import StaticFiles
+
+app.mount("/", StaticFiles(directory=ROOT / "web", html=True), name="web")

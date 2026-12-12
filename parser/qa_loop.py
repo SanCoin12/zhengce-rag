@@ -86,11 +86,11 @@ def find_source(quote, hits):
     return None
 
 def assemble_citations(ans, hits):
-    out, in_cite = [], False
+    body, cites = [], []          # cites: [(编号, 引用行)]
+    in_cite = False
     for line in ans.splitlines():
         if "【引用】" in line:
             in_cite = True
-            out.append(line)
             continue
         if in_cite:
             m = re.match(r"\s*\[(\d+)\]\s*[“\"]?(.*?)[”\"]?\s*$", line)
@@ -100,12 +100,17 @@ def assemble_citations(ans, hits):
                 c = find_source(quote, hits)  # 信内容不信行号
                 if c is not None:
                     shown = quote if len(quote) <= 60 else quote[:60] + "…"
-                    out.append(f"[{n}] {c['doc_no']} {c['date']} | {c['clause'] or '前言'} | “{shown}”")
+                    cites.append((n, f"[{n}] {c['doc_no']} {c['date']} | {c['clause'] or '前言'} | “{shown}”"))
                 # 反查不中=模型改写/幻觉摘录 → 整条丢弃（消毒）
             # 不匹配的行直接丢弃
         else:
-            out.append(line)
-    return "\n".join(out)
+            body.append(line)
+    # 编号一致性：只保留正文标注过的编号（未找到依据=零标注→引用区清空）
+    used = {int(n) for n in re.findall(r"\[(\d+)\]", "\n".join(body))}
+    cites = [ln for n, ln in cites if n in used]
+    if cites:
+        return "\n".join(body) + "\n【引用】\n" + "\n".join(cites)
+    return "\n".join(body)
 
 if __name__ == "__main__":
     while True:
